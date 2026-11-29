@@ -1,0 +1,260 @@
+diff --git a/goosepaper/config.py b/goosepaper/config.py
+index fb06c34..2c6a045 100644
+--- a/goosepaper/config.py
++++ b/goosepaper/config.py
+@@ -597,7 +597,14 @@ def _source_schema(source_type: str) -> Dict[str, Any]:
+         },
+         "rss": {
+             "required": {"url"},
+-            "optional": {"limit", "since_days_ago", "byline", "body_source"},
++            "optional": {
++                "limit",
++                "since_days_ago",
++                "byline",
++                "body_source",
++                "prefer_feed_title",
++                "section",
++            },
+         },
+         "mastodon": {
+             "required": {"server", "username"},
+@@ -637,7 +644,7 @@ def _source_schema(source_type: str) -> Dict[str, Any]:
+         },
+         "comic": {
+             "required": {"comic_type"},
+-            "optional": {"comic_name"},
++            "optional": {"comic_name", "section"},
+         },
+     }
+     if source_type in schemas:
+@@ -678,6 +685,10 @@ def _validate_source_options(source_type: str, options: Dict[str, Any], index: i
+         "category": lambda value: _validate_readwise_category(value, index),
+         "tags": lambda value: _validate_string_list(value, f"source #{index} tags"),
+         "byline": lambda value: _validate_rss_byline(value, index),
++        "prefer_feed_title": lambda value: _validate_bool(
++            value, f"source #{index} prefer_feed_title"
++        ),
++        "section": lambda value: _validate_string(value, f"source #{index} section"),
+         "body_source": lambda value: _validate_body_source(source_type, value, index),
+         "include_replies": lambda value: _validate_bool(
+             value, f"source #{index} include_replies"
+diff --git a/goosepaper/goosepaper.py b/goosepaper/goosepaper.py
+index e092536..5294a73 100644
+--- a/goosepaper/goosepaper.py
++++ b/goosepaper/goosepaper.py
+@@ -543,6 +543,7 @@ class Goosepaper:
+         title = f"{self.title} - {self.subtitle}"
+         book.set_title(title)
+         book.set_language("en")
++        book.add_author("Goosepaper")
+ 
+         css = epub.EpubItem(
+             uid="style_default",
+@@ -553,37 +554,75 @@ class Goosepaper:
+         book.add_item(css)
+ 
+         chapters = []
++        toc_entries = []
+         no_headlines = []
+-        for story in stories:
+-            if not story.headline:
+-                no_headlines.append(story)
+-        stories = [story for story in stories if story.headline]
+-        for story in stories:
+-            file_name = f"{uuid4().hex}.xhtml"
+-            chapter = epub.EpubHtml(
+-                title=story.headline,
+-                file_name=file_name,
+-                lang="en",
+-            )
+-            chapter.content = story.to_html()
+-            book.add_item(chapter)
+-            chapters.append(chapter)
++        for section_title, run_stories in self._story_runs(stories):
++            run = []
++            divider = None
++            divider_toc = []
++            if section_title:
++                divider = epub.EpubHtml(
++                    title=section_title,
++                    file_name=f"{uuid4().hex}.xhtml",
++                    lang="en",
++                )
++                book.add_item(divider)
++                chapters.append(divider)
++            for story in run_stories:
++                if not story.headline:
++                    no_headlines.append(story)
++                    continue
++                headline = story.headline
++                if headline == "On This Day":
++                    headline = "On This Day \u2014 " + datetime.date.today().strftime("%B %-d")
++                anchor = "story-" + uuid4().hex[:8]
++                chapter = epub.EpubHtml(
++                    title=headline,
++                    file_name=f"{uuid4().hex}.xhtml",
++                    lang="en",
++                )
++                chapter.content = story.to_html(anchor_id=anchor)
++                book.add_item(chapter)
++                chapters.append(chapter)
++                run.append(chapter)
++                divider_toc.append((headline, f"{chapter.file_name}#{anchor}"))
++            if not run:
++                chapters.pop() if divider is not None else None
++                book.remove_item(divider) if divider is not None else None
++                continue
++            if divider is not None:
++                # section divider doubles as a mini table of contents
++                divider.content = (
++                    f"<section class='story-section-heading'>"
++                    f"<h2 class='story-section-title'>{escape(section_title)}</h2></section>"
++                    "<nav class='section-contents'><ul>"
++                    + "".join(
++                        f"<li><a href='{escape(link)}'>{escape(text)}</a></li>"
++                        for text, link in divider_toc
++                    )
++                    + "</ul></nav>"
++                )
++                toc_entries.append((divider, run))
++            else:
++                toc_entries.extend(run)
+ 
+         if no_headlines:
+-            file_name = f"{uuid4().hex}.xhtml"
+             chapter = epub.EpubHtml(
+                 title="From Reddit",
+-                file_name=file_name,
++                file_name=f"{uuid4().hex}.xhtml",
+                 lang="en",
+             )
+             chapter.content = "<br>".join([story.to_html() for story in no_headlines])
+             book.add_item(chapter)
+             chapters.append(chapter)
++            toc_entries.append(chapter)
+ 
+-        book.toc = chapters
++        book.toc = toc_entries
+         book.add_item(epub.EpubNcx())
+         book.add_item(epub.EpubNav())
+-        book.spine = ["nav"] + chapters
++        # The nav page is available to the reader's own TOC panel; keeping it
++        # out of the spine means the book opens on content, not a wall of links.
++        book.spine = chapters
+ 
+         if isinstance(filename, str):
+             epub.write_epub(filename, book)
+diff --git a/goosepaper/storyprovider/comic.py b/goosepaper/storyprovider/comic.py
+index b8140b9..6c68ff6 100644
+--- a/goosepaper/storyprovider/comic.py
++++ b/goosepaper/storyprovider/comic.py
+@@ -207,6 +207,7 @@ class DailyComicStoryProvider(StoryProvider):
+         comic_type: ComicType,
+         comic_name: Optional[str] = None,
+         date: Optional[datetime.date] = None,
++        section: Optional[str] = None,
+     ) -> None:
+         # Literal[...] above only helps editors/type-checkers at call sites written directly in
+         # Python - config-driven callers (see util.py) pass a plain str straight from JSON, so
+@@ -228,6 +229,7 @@ class DailyComicStoryProvider(StoryProvider):
+         self.comic_type = comic_type
+         self.comic_name = comic_name
+         self.date = date
++        self.section = section
+ 
+     def get_stories(self) -> List[Story]:
+         source = _COMIC_SOURCES[self.comic_type]
+@@ -306,5 +308,6 @@ class DailyComicStoryProvider(StoryProvider):
+                     _COMIC_CSS + f'<div class="comic-strip-body">{body_html}</div>'
+                 ),
+                 date=datetime.datetime.combine(strip_date, datetime.time()),
++                section_title=self.section,
+             )
+         ]
+diff --git a/goosepaper/storyprovider/rss.py b/goosepaper/storyprovider/rss.py
+index d64602a..be285a5 100644
+--- a/goosepaper/storyprovider/rss.py
++++ b/goosepaper/storyprovider/rss.py
+@@ -1,4 +1,5 @@
+ import datetime
++import html
+ import re
+ import urllib.parse
+ from typing import List, Optional
+@@ -25,6 +26,7 @@ class RSSFeedStoryProvider(StoryProvider):
+         byline: str = "all",
+         body_source: str = "auto",
+         prefer_feed_title: bool = False,
++        section: str = None,
+     ) -> None:
+         if byline not in RSS_BYLINE_MODES:
+             raise ValueError(
+@@ -40,12 +42,37 @@ class RSSFeedStoryProvider(StoryProvider):
+         self.byline_mode = byline
+         self.body_source = body_source
+         self.prefer_feed_title = prefer_feed_title
++        self.section = section
+         self._since = (
+             datetime.datetime.now() - datetime.timedelta(days=since_days_ago)
+             if since_days_ago
+             else None
+         )
+ 
++    @staticmethod
++    def _sanitize_story(story):
++        """Repair feed quirks: double-escaped entities and Wikipedia furniture."""
++        import html as _html
++        import re as _re
++
++        from bs4 import BeautifulSoup
++
++        if story.headline:
++            story.headline = _html.unescape(_html.unescape(story.headline))
++        if story.body_html:
++            soup = BeautifulSoup(story.body_html, "lxml")
++            for span in soup.select("span.mw-editsection"):
++                span.decompose()
++            for a in soup.select('a[href*="action=edit"], a[href*="redlink=1"]'):
++                a.decompose()
++            for node in soup.find_all(
++                string=_re.compile(r"^From Wikipedia, the free encyclopedia$")
++            ):
++                node.extract()
++            container = soup.body or soup
++            story.body_html = container.decode_contents()
++        return story
++
+     def get_stories(self) -> List[Story]:
+         feed = feedparser.parse(self.feed_url)
+         limit = min(self.limit, len(feed.entries))
+@@ -69,6 +96,9 @@ class RSSFeedStoryProvider(StoryProvider):
+ 
+             if story is None:
+                 continue
++            story = self._sanitize_story(story)
++            if self.section:
++                story.section_title = self.section
+             if self.byline_mode == "none":
+                 story.byline = None
+             elif self.byline_mode == "first" and stories:
+diff --git a/goosepaper/util.py b/goosepaper/util.py
+index 262a05f..b33f86d 100644
+--- a/goosepaper/util.py
++++ b/goosepaper/util.py
+@@ -128,6 +128,8 @@ def construct_story_providers_from_source_configs(source_configs):
+                         "since_days_ago",
+                         "byline",
+                         "body_source",
++                        "prefer_feed_title",
++                        "section",
+                     }
+                 },
+             },
+@@ -189,6 +191,7 @@ def construct_story_providers_from_source_configs(source_configs):
+                     if "comic_name" in options
+                     else {}
+                 ),
++                **({"section": options["section"]} if "section" in options else {}),
+             },
+         ),
+     }

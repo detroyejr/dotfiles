@@ -85,6 +85,7 @@
     odpCA.enable = true;
     odpProxy.enable = true;
     freshrss.enable = true;
+    goosepaper.enable = true;
     gliff.enable = true;
     openrgb = {
       enable = true;

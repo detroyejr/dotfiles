@@ -94,6 +94,7 @@
     extraGroups = [
       "networkmanager"
       "wheel"
+      "bookorbit"
     ];
     packages = with pkgs; [
       neovim

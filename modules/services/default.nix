@@ -18,6 +18,8 @@
     ./freshrss.nix
     ./glance.nix
     ./gliff-server.nix
+    ./goosepaper-odp-1.nix
+    ./goosepaper.nix
     ./grafana.nix
     ./immich-kiosk.nix
     ./immich.nix
