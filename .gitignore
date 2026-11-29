@@ -1,5 +1,6 @@
 # Ignore plugins execpt for vundle.
 vim/.vim/bundle/*
 nvim/plugin/packer_compiled.lua
-result/
+result
+result-*
 dotfiles/nvim/lazy-lock.json
