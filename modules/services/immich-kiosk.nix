@@ -32,6 +32,11 @@ in
         live_photos = true;
         live_photo_loop_delay = 60;
         filter_favorites = true;
+        offline_mode = {
+          enabled = true;
+          number_of_assets = 500;
+          max_size = "100mb";
+        };
         weather = {
           locations = [
             {
