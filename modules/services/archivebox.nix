@@ -44,9 +44,12 @@ let
                 body = output.replace(${builtins.toJSON "./archive/users/${cfg.adminUsername}/"}, "")
                 body = json.loads(body)
                 for b in body:
-                  b["content"] = urlopen(
-                    "http://127.0.0.1:8000/" + b.get("archive_url").replace("index.html", "readability/content.html")
-                  ).read().decode()
+                  try:
+                    b["content"] = urlopen(
+                      "http://127.0.0.1:8000/" + b.get("archive_url").replace("index.html", "readability/content.html")
+                    ).read().decode()
+                  except Exception:
+                    b["content"] = ""
                 
             else:
                 status = 500 if error else 200
