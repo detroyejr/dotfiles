@@ -79,6 +79,26 @@
         }
         {
           type = "rss";
+          url = "https://freshrss.odp-1/i/?a=rss&get=c_15&user=admin&token=@FRESHRSS_TOKEN@&state=2";
+          since_days_ago = 1;
+          section = "Style";
+          limit = 6;
+          byline = "all";
+          body_source = "auto";
+          prefer_feed_title = true;
+        }
+        {
+          type = "rss";
+          url = "https://freshrss.odp-1/i/?a=rss&get=c_15&user=admin&token=@FRESHRSS_TOKEN@&state=1";
+          since_days_ago = 1;
+          section = "Style";
+          limit = 6;
+          byline = "all";
+          body_source = "auto";
+          prefer_feed_title = true;
+        }
+        {
+          type = "rss";
           url = "https://freshrss.odp-1/i/?a=rss&get=c_8&user=admin&token=@FRESHRSS_TOKEN@&state=2";
           since_days_ago = 1;
           section = "Reads";
