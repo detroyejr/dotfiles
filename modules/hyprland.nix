@@ -109,6 +109,7 @@ in
       bluez
       brightnessctl
       carrier
+      crypt
       colorz
       dmenu
       easyeffects
