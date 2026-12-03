@@ -481,7 +481,7 @@ let
           },
         },
         animations = {
-          enabled = false,
+          enabled = true,
         },
         binds = {
           allow_workspace_cycles = true,
@@ -496,6 +496,10 @@ let
           focus_on_activate = true,
         },
       })
+
+      hl.animation({ leaf = "global", enabled = false })
+      hl.animation({ leaf = "specialWorkspaceIn", enabled = false })
+      hl.animation({ leaf = "specialWorkspaceOut", enabled = false })
 
       hl.on("hyprland.start", function()
         hl.exec_cmd("omarchy launch shell")

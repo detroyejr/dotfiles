@@ -170,16 +170,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1794428450,
-        "narHash": "sha256-HTn+e+YykMQGuoJD5JaIorTRDCL+4bDo+6cOphnR4+U=",
+        "lastModified": 1796338124,
+        "narHash": "sha256-EGpBA/2M0t590gAd9vWkXByCPoIdj57cIoaXaSFRwsA=",
         "owner": "detroyejr",
         "repo": "omarchy-quickshell-nix",
-        "rev": "2de0efeabf45c3a36202ae78d5dbddafe96318d6",
+        "rev": "3f180e5f0c15fdf24e4863817dfa83c8d8b7729e",
         "type": "github"
       },
       "original": {
         "owner": "detroyejr",
-        "ref": "main",
+        "ref": "dev",
         "repo": "omarchy-quickshell-nix",
         "type": "github"
       }

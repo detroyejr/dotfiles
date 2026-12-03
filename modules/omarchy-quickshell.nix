@@ -34,10 +34,16 @@ let
           'omarchy-menu-images \' \
           'omarchy-menu-images --lazy-thumbnails \'
 
+      # Keep Apps as the apps-provider submenu; an action takes precedence over provider.
+      substituteInPlace default/omarchy/omarchy-menu.jsonc \
+        --replace-fail \
+          ',"action":"omarchy-shell omarchy.dock apps"' \
+          ""
+
       substituteInPlace shell/plugins/services/idle/Service.qml \
         --replace-fail \
-          'readonly property string screensaverClass: "org.omarchy.screensaver"' \
-          'readonly property string screensaverClass: "firefox-kiosk"'
+          'command: ["pkill", "-f", "[/]usr/lib/omarchy-screensaver/omarchy-screensaver"]' \
+          'command: ["pkill", "-f", "[f]irefox.*--class firefox-kiosk"]'
 
       # The idle service launches through a login shell, and the upstream
       # wrapper puts the native omarchy-screensaver package ahead of this one
@@ -53,6 +59,16 @@ let
           'readonly property int lockTimeoutSeconds: root.screensaverEnabled
         ? root.screensaverTimeoutSeconds + 3600
         : secondsFromConfig(idleConfig.lock, defaultLockSeconds)'
+
+      # Hyprland's animations master switch stays on so owed keeps playing
+      # its background loops and intros (the daemon and Omarchy's intro
+      # scripts animate only while animations:enabled reads true). Pin the
+      # shell to reduce-motion so dock, bar and panel transitions stay
+      # instant, as they were with the master switch off.
+      substituteInPlace shell/Commons/Style.qml \
+        --replace-fail \
+        'root.reduceMotion = json.bool === false' \
+        'root.reduceMotion = true'
 
       cat > bin/omarchy-launch-screensaver <<'EOF'
       #!/usr/bin/env bash
@@ -74,11 +90,8 @@ let
 
       substituteInPlace bin/omarchy-system-lock \
         --replace-fail \
-          "pkill -f '[o]rg.omarchy.screensaver' 2>/dev/null || true" \
-          'pkill -f "[o]rg.omarchy.screensaver" 2>/dev/null || true
-      hyprctl clients -j 2>/dev/null | jq -r --arg class "firefox-kiosk" ".[] | select(.class == \$class) | .address" | while IFS= read -r address; do
-        [ -n "$address" ] && hyprctl dispatch closewindow "address:$address" >/dev/null 2>&1 || true
-      done'
+          "screensaver='[/]usr/lib/omarchy-screensaver/omarchy-screensaver'" \
+          "screensaver='[f]irefox.*--class firefox-kiosk'"
     '';
 
     postInstall = (attrs.postInstall or "") + ''
@@ -94,17 +107,27 @@ in
     };
     programs.omarchy-quickshell = {
       package = omarchy;
-      background.enable = true;
+      background = {
+        enable = true;
+        # Theme background stills, switch intros and the loops owe plays.
+        assets.enable = true;
+      };
+      owe.enable = true;
       menu.enable = true;
       settings.disabledPlugins = [ "omarchy.notifications" ];
       launcher.hiddenEntries = [
+        "Amap"
         "Basecamp"
+        "Bilibili"
+        "DeepSeek"
         "Discord"
         "Google Contacts"
         "Google Maps"
         "Google Messages"
         "Google Photos"
         "HEY"
+        "Qwen"
+        "Weibo"
         "WhatsApp"
         "Zoom"
       ];

@@ -2,7 +2,6 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import QtQuick
-import qs.Ui
 
 Item {
   id: root
@@ -49,17 +48,15 @@ Item {
       required property var modelData
 
       screen: modelData
-      visible: !remapGuard.remapping && root.splashText !== ""
+      visible: root.splashText !== ""
       color: "transparent"
       anchors { top: true; bottom: true; left: true; right: true }
 
-      ScreenMoveRemap {
-        id: remapGuard
-        window: panel
-      }
-
       WlrLayershell.namespace: "omarchy-splash"
-      WlrLayershell.layer: WlrLayer.Background
+      // Bottom keeps the quote at the desktop level: above the wallpaper
+      // (its own background layer) but beneath app windows, which cover it
+      // the way they cover the desktop itself.
+      WlrLayershell.layer: WlrLayer.Bottom
       WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
       exclusionMode: ExclusionMode.Ignore
       // This full-screen decorative layer must not intercept pointer input

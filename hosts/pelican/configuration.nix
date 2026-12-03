@@ -135,7 +135,7 @@
       onedrive.enable = true;
     };
     syncthing.enable = true;
-    tlp.enable = true;
+    # tlp.enable = true;
     virtualization.enable = false;
   };
 

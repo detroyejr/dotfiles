@@ -4,7 +4,7 @@
   "name": "Splash",
   "version": "1.0.0",
   "author": "detroyejr",
-  "description": "Displays the current Hyprland splash over Omarchy's Quickshell background",
+  "description": "Displays the current Hyprland splash at the desktop level: above the wallpaper, beneath app windows",
   "kinds": [
     "service"
   ],
