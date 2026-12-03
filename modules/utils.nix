@@ -481,7 +481,12 @@ let
           },
         },
         animations = {
-          enabled = false,
+          -- owed plays its theme loops and Omarchy stages its login and
+          -- switch intros only while this master switch reads on, and the
+          -- omarchy shell keys its reduce-motion mode off it too. Leave it
+          -- on and disable every leaf below instead, so the desktop stays
+          -- animation-free while the owe background still moves.
+          enabled = true,
         },
         binds = {
           allow_workspace_cycles = true,
@@ -496,6 +501,10 @@ let
           focus_on_activate = true,
         },
       })
+
+      -- Disable Hyprland's animation leaves while keeping the master switch
+      -- on for owed and Omarchy's intros.
+      hl.animation({ leaf = "global", enabled = false })
 
       hl.on("hyprland.start", function()
         hl.exec_cmd("omarchy launch shell")

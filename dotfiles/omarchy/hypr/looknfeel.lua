@@ -11,9 +11,15 @@ hl.config({
   },
 })
 
+-- The animations master switch must read on: owed plays its theme loops and
+-- Omarchy stages its login and switch intros only while animations:enabled
+-- is true, and the omarchy shell keys its reduce-motion mode off it too.
+-- Disable Hyprland's animation leaves instead, so nothing but the owe
+-- background moves.
 hl.config({
   animations = {
-    -- Disable all animations.
-    enabled = false,
+    enabled = true,
   },
 })
+
+hl.animation({ leaf = "global", enabled = false })
