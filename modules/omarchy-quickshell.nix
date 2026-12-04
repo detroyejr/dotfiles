@@ -9,6 +9,13 @@ let
   firefoxKiosk = pkgs.writeShellScriptBin "firefox-kiosk" ''
     profile="''${XDG_DATA_HOME:-$HOME/.local/share}/firefox-kiosk"
     mkdir -p "$profile"
+    # The idle service dismisses the kiosk with SIGTERM, which Firefox treats
+    # as a crash. Keep it from prompting to restore sessions or enter safe
+    # mode on the next launch.
+    cat > "$profile/user.js" <<'EOF'
+    user_pref("browser.sessionstore.resume_from_crash", false);
+    user_pref("toolkit.startup.max_resumed_crashes", 9999);
+    EOF
     exec firefox \
       --no-remote \
       --profile "$profile" \
@@ -44,6 +51,18 @@ let
         --replace-fail \
           'command: ["pkill", "-f", "[/]usr/lib/omarchy-screensaver/omarchy-screensaver"]' \
           'command: ["pkill", "-f", "[f]irefox.*--class firefox-kiosk"]'
+
+      # The fullscreen kiosk registers a Wayland idle-inhibit when it maps,
+      # and Hyprland answers every inhibitor-obeying notifier with a "resumed"
+      # event, so the idle monitor reads the kiosk launch itself as the user
+      # returning and pkills the screensaver when the launch grace expires.
+      # The lock service already uses the input-only (v2) notifier; use it
+      # here too so only real input dismisses the screensaver. D-Bus app
+      # inhibits are still honored via the screensaver helper.
+      substituteInPlace shell/plugins/services/idle/Service.qml \
+        --replace-fail \
+          'respectInhibitors: true' \
+          'respectInhibitors: false'
 
       # The idle service launches through a login shell, and the upstream
       # wrapper puts the native omarchy-screensaver package ahead of this one
