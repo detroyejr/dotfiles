@@ -8,6 +8,23 @@
 let
   cfg = config.programs.hyprland;
   inherit (import ./utils.nix { inherit pkgs lib; }) mkHyprlandConfig;
+
+  # The Omarchy boot splash: the Plymouth theme the shell package ships
+  # (share/omarchy/default/plymouth), moved to NixOS's theme path, as
+  # plymouthd reads themes from /etc/plymouth/themes, not /usr/share. The
+  # theme's shutdown icon resolves ../../../../../var/lib/omarchy/login/
+  # shutdown.png against its dir, which from /etc/plymouth/themes/omarchy
+  # lands on the same /var path omarchy-theme-set-splash-colors writes.
+  omarchyPlymouth =
+    let
+      omarchy = config.programs.omarchy-quickshell.finalPackage;
+    in
+    pkgs.runCommand "omarchy-plymouth-theme" { } ''
+      install -d "$out/share/plymouth/themes/omarchy"
+      cp -r "${omarchy}/share/omarchy/default/plymouth/." "$out/share/plymouth/themes/omarchy/"
+      substituteInPlace "$out/share/plymouth/themes/omarchy/omarchy.plymouth" \
+        --replace-fail "/usr/share/plymouth/themes/omarchy" "/etc/plymouth/themes/omarchy"
+    '';
 in
 {
   imports = [
@@ -37,6 +54,31 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+
+    # The Omarchy loading screen at boot: the theme's logo and progress bar
+    # from the bootloader until the login screen, which the shell's startup
+    # cover (shell/startup-cover.qml) then carries until the desktop is
+    # ready. Upstream draws the same look on the firmware framebuffer with
+    # its own initcpio splash; Plymouth is the NixOS equivalent.
+    boot = {
+      # Keep the console dark around the splash, matching upstream's kernel
+      # parameters (default/boot/cmdline-defaults.conf); "splash" itself is
+      # added by the plymouth enable below. consoleLogLevel is the option
+      # behind the loglevel= param, so 0 wins over its default of 4, which
+      # would otherwise land after the list below and take it back.
+      consoleLogLevel = 0;
+      kernelParams = [
+        "quiet"
+        "systemd.show_status=false"
+        "rd.udev.log_level=0"
+        "vt.global_cursor_default=0"
+      ];
+      plymouth = {
+        enable = true;
+        theme = "omarchy";
+        themePackages = [ omarchyPlymouth ];
+      };
+    };
 
     environment.etc."xdg/hypr/hyprland.lua".source = mkHyprlandConfig config;
     environment.sessionVariables = {
