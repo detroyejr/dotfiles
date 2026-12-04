@@ -163,6 +163,8 @@
     syncthing.enable = true;
     fprintd.enable = true;
     libinput.touchpad.disableWhileTyping = true;
+    # The omarchy-quickshell module defaults this on; TLP takes the job here.
+    power-profiles-daemon.enable = false;
     tlp.enable = true;
     udev.packages = [ pkgs.rtl-sdr-librtlsdr ];
   };
