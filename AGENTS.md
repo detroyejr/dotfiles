@@ -1,7 +1,5 @@
 # Repository guidance
 
-- Always Delegate work to subagents to keep the main thread's context focused.
-  
 - Dotfiles are managed with with nix, specifically the `flake.nix` and
   `flake.lock` files.
 
