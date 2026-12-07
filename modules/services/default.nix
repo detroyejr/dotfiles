@@ -9,7 +9,6 @@
     ./bookorbit.nix
     ./bookorbit-annotations.nix
     ./calibre-web.nix
-    ./custom-whisper-server.nix
     ./docker.nix
     ./ca.nix
     ./proxy.nix

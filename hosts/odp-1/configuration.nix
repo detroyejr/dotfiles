@@ -80,7 +80,6 @@
       port = 5001;
       playwrightSupport = true;
     };
-    customWhisperServer.enable = false;
     docker.enable = true;
     odpCA.enable = true;
     odpProxy.enable = true;
