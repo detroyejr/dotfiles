@@ -5,7 +5,7 @@ final: _prev: {
       # The opencode dev branch has a stale node_modules hash for this platform.
       outputHash =
         if system == "x86_64-linux" then
-          "sha256-XDsJgdNpOpzns1jHohcpsRx2UR5fRlNMuhdv+bXyH6M="
+          "sha256-a/ywqCM2zDe9l/otOtD+sap5uxYa3DjOotpPiZeEXp4="
         else
           "sha256-OA9iROWVfx+zS4xs+J3QfMyDqBifoCe9kmJcz8H4ssI=";
     });
