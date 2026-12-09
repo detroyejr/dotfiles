@@ -8,6 +8,9 @@
 
   imports = [ inputs.jovian.nixosModules.default ];
   networking.hostName = "mongoose";
+  networking.networkmanager.plugins = [
+    pkgs.networkmanager-ssh
+  ];
   programs = {
     cataclysmdda.enable = true;
     firefox.enable = true;
