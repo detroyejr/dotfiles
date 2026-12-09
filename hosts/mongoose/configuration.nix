@@ -62,6 +62,9 @@
       user = config.defaultUser;
       desktopSession = "plasma";
     };
+    decky-loader = {
+      enable = true;
+    };
     devices = {
       steamdeck = {
         enable = true;
