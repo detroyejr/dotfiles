@@ -72,7 +72,6 @@ final: prev: {
       pname = "localsend";
       version = "1.18.2";
       inherit src;
-      strictDeps = true;
 
       sourceRoot = "${finalAttrs.src.name}/app";
       packageRoot = ".";
@@ -126,9 +125,16 @@ final: prev: {
         done
       '';
 
-      extraWrapProgramArgs = ''
-        --prefix LD_LIBRARY_PATH : $out/app/localsend/lib
-      '';
+      extraWrapProgramArgs = [
+        "--prefix"
+        "LD_LIBRARY_PATH"
+        ":"
+        "${builtins.placeholder "out"}/app/localsend/lib"
+        "--suffix"
+        "LD_LIBRARY_PATH"
+        ":"
+        "${prev.zlib}/lib"
+      ];
 
       desktopItems = [
         (prev.makeDesktopItem {
