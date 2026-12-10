@@ -9,7 +9,7 @@ in
 {
   config = lib.mkIf cfg.enable {
     fileSystems."/run/media/Media" = {
-      device = "192.168.1.107:/mnt/nas0/Media";
+      device = "192.168.203.107:/mnt/nas0/Media";
       fsType = "nfs";
       options = [
         "rw"

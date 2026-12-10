@@ -41,11 +41,11 @@
     networks."10-end0" = {
       matchConfig.Name = "end0";
       address = [
-        "192.168.1.160/24"
+        "192.168.203.160/24"
         "2600:4040:2484:b00:ba27:ebff:fe98:cb6f/64"
       ];
       routes = [
-        { Gateway = "192.168.1.1"; }
+        { Gateway = "192.168.203.1"; }
         {
           Gateway = "fe80::ae91:9bff:fe03:2914";
           GatewayOnLink = true;

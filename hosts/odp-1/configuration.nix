@@ -134,12 +134,14 @@
     interfaces.enp1s0 = {
       ipv4.addresses = [
         {
-          address = "192.168.1.222";
+          address = "192.168.203.222";
           prefixLength = 24;
         }
       ];
-      useDHCP = true;
+      useDHCP = false;
     };
+    defaultGateway = "192.168.203.1";
+    nameservers = [ "192.168.203.160" ];
 
     firewall = {
       allowedTCPPorts = [
@@ -158,7 +160,7 @@
   systemd = {
     mounts = [
       {
-        what = "192.168.1.107:/mnt/nas0/Media";
+        what = "192.168.203.107:/mnt/nas0/Media";
         where = "/run/mount/Media";
         type = "nfs";
         options = "rw,relatime,user";

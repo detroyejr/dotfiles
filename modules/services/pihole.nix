@@ -50,43 +50,43 @@ in
             "2606:4700:4700::1001"
           ];
           hosts = [
-            "192.168.1.1 router.asus.com"
-            "192.168.1.158 pi3"
-            "192.168.1.58 MainServer"
-            "192.168.1.107 Proxmox"
-            "192.168.1.55 pi4"
-            "192.168.1.222 odp-1"
-            "192.168.1.32 odp-2"
-            "192.168.1.229 odp-3"
-            "192.168.1.14 odp-4"
-            "192.168.1.251 odp-5"
-            "192.168.1.222 cache.odp-1"
-            "192.168.1.32 cache.odp-2"
-            "192.168.1.229 cache.odp-3"
-            "192.168.1.14 cache.odp-4"
-            "192.168.1.222 grafana.odp-1"
-            "192.168.1.222 prometheus.odp-1"
-            "192.168.1.222 logs.odp-1"
-            "192.168.1.222 ntopng.odp-1"
-            "192.168.1.222 archivebox.odp-1"
-            "192.168.1.222 bookorbit.odp-1"
-            "192.168.1.222 calibre.odp-1"
-            "192.168.1.222 actual.odp-1"
-            "192.168.1.222 freshrss.odp-1"
-            "192.168.1.222 glance.odp-1"
-            "192.168.1.222 audiobooks.odp-1"
-            "192.168.1.222 immich.odp-1"
-            "192.168.1.222 kiosk.odp-1"
-            "192.168.1.222 paperless.odp-1"
-            "192.168.1.222 changedetection.odp-1"
-            "192.168.1.222 opencode.odp-1"
-            "192.168.1.222 goosepaper.odp-1"
-            "192.168.1.108 scorpion"
+            "192.168.203.1 router.asus.com"
+            "192.168.203.158 pi3"
+            "192.168.203.58 MainServer"
+            "192.168.203.107 Proxmox"
+            "192.168.203.55 pi4"
+            "192.168.203.222 odp-1"
+            "192.168.203.32 odp-2"
+            "192.168.203.229 odp-3"
+            "192.168.203.14 odp-4"
+            "192.168.203.251 odp-5"
+            "192.168.203.222 cache.odp-1"
+            "192.168.203.32 cache.odp-2"
+            "192.168.203.229 cache.odp-3"
+            "192.168.203.14 cache.odp-4"
+            "192.168.203.222 grafana.odp-1"
+            "192.168.203.222 prometheus.odp-1"
+            "192.168.203.222 logs.odp-1"
+            "192.168.203.222 ntopng.odp-1"
+            "192.168.203.222 archivebox.odp-1"
+            "192.168.203.222 bookorbit.odp-1"
+            "192.168.203.222 calibre.odp-1"
+            "192.168.203.222 actual.odp-1"
+            "192.168.203.222 freshrss.odp-1"
+            "192.168.203.222 glance.odp-1"
+            "192.168.203.222 audiobooks.odp-1"
+            "192.168.203.222 immich.odp-1"
+            "192.168.203.222 kiosk.odp-1"
+            "192.168.203.222 paperless.odp-1"
+            "192.168.203.222 changedetection.odp-1"
+            "192.168.203.222 opencode.odp-1"
+            "192.168.203.222 goosepaper.odp-1"
+            "192.168.203.108 scorpion"
             "107.152.96.161 resources.zune.net"
           ];
           reply.host = {
             force4 = true;
-            IPv4 = "192.168.1.160";
+            IPv4 = "192.168.203.160";
           };
           rateLimit.count = 5000;
           specialDomains.iCloudPrivateRelay = false;
@@ -94,16 +94,16 @@ in
         dhcp = {
           interface = "end0";
           active = true;
-          start = "192.168.1.2";
-          end = "192.168.1.254";
-          router = "192.168.1.1";
+          start = "192.168.203.2";
+          end = "192.168.203.254";
+          router = "192.168.203.1";
           leaseTime = "24h";
           ipv6 = true;
           rapidCommit = true;
           multiDNS = true;
           hosts = [
-            "00:1C:C0:8F:63:30,192.168.1.107,MainServer"
-            "D0:37:45:A7:93:7B,192.168.1.108,Brick"
+            "00:1C:C0:8F:63:30,192.168.203.107,MainServer"
+            "D0:37:45:A7:93:7B,192.168.203.108,Brick"
           ];
         };
         webserver = {

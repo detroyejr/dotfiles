@@ -4,6 +4,17 @@
 
   networking.networkmanager.enable = true;
   networking.hostName = "scorpion";
+  networking.interfaces."enp0s20f0u2" = {
+    ipv4.addresses = [
+      {
+        address = "192.168.203.108";
+        prefixLength = 24;
+      }
+    ];
+    useDHCP = false;
+  };
+  networking.defaultGateway = "192.168.203.1";
+  networking.nameservers = [ "192.168.203.160" ];
 
   programs = {
     git.enable = true;

@@ -11,7 +11,7 @@ in
   config = lib.mkIf cfg.enable {
     services.rustdesk-server = {
       openFirewall = true;
-      signal.relayHosts = [ "192.168.1.222" ];
+      signal.relayHosts = [ "192.168.203.222" ];
     };
 
     systemd.services = {

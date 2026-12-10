@@ -66,6 +66,17 @@
 
   swapDevices = [ ];
   networking.useDHCP = lib.mkDefault true;
+  networking.interfaces.enp1s0 = {
+    ipv4.addresses = [
+      {
+        address = "192.168.203.14";
+        prefixLength = 24;
+      }
+    ];
+    useDHCP = false;
+  };
+  networking.defaultGateway = "192.168.203.1";
+  networking.nameservers = [ "192.168.203.160" ];
 
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
   hardware.cpu.intel.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;
