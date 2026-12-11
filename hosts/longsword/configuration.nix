@@ -170,6 +170,16 @@
     power-profiles-daemon.enable = false;
     tlp.enable = true;
     udev.packages = [ pkgs.rtl-sdr-librtlsdr ];
+    openssh = {
+      enable = true;
+      settings = {
+        PasswordAuthentication = false;
+        X11Forwarding = true;
+      };
+      authorizedKeysFiles = [
+        "/home/detroyejr/.ssh/main_server_ed25519.pub"
+      ];
+    };
   };
 
   users.users.${config.defaultUser}.packages = with pkgs; [
