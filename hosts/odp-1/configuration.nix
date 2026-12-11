@@ -132,6 +132,7 @@
     wireless.enable = lib.mkForce false;
 
     interfaces.enp1s0 = {
+      wakeOnLan.enable = true;
       ipv4.addresses = [
         {
           address = "192.168.203.222";

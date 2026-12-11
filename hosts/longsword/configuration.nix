@@ -123,6 +123,32 @@
 
   systemd.network.enable = true;
   systemd.network.wait-online.enable = false;
+  networking.interfaces."enp0s13f0u1u4u4".wakeOnLan.enable = true;
+
+  services.networkd-dispatcher = {
+    enable = true;
+    rules."wired-wifi" = {
+      onState = [
+        "carrier"
+        "degraded"
+        "routable"
+        "no-carrier"
+        "off"
+      ];
+      script = ''
+        if [ "$IFACE" != "enp0s13f0u1u4u4" ]; then
+          exit 0
+        fi
+
+        if [ "$(cat /sys/class/net/enp0s13f0u1u4u4/carrier 2>/dev/null)" = "1" ]; then
+          ${config.networking.networkmanager.package}/bin/nmcli radio wifi off
+        else
+          ${config.networking.networkmanager.package}/bin/nmcli radio wifi on
+        fi
+      '';
+    };
+  };
+  systemd.services.networkd-dispatcher.after = [ "NetworkManager.service" ];
 
   programs = {
     cataclysmdda.enable = true;

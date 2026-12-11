@@ -67,6 +67,7 @@
   swapDevices = [ ];
   networking.useDHCP = lib.mkDefault true;
   networking.interfaces.enp1s0 = {
+    wakeOnLan.enable = true;
     ipv4.addresses = [
       {
         address = "192.168.203.14";
