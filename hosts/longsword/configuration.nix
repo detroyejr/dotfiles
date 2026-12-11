@@ -11,6 +11,7 @@
 
   boot = {
     initrd = {
+      systemd.tpm2.enable = true;
       availableKernelModules = [
         "xhci_pci"
         "nvme"
@@ -26,6 +27,8 @@
       efi.canTouchEfiVariables = true;
     };
   };
+
+  boot.initrd.luks.devices.nixos.crypttabExtraOpts = [ "tpm2-device=auto" ];
 
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
   hardware = {
