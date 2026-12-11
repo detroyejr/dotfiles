@@ -5,6 +5,72 @@
   lib,
   ...
 }:
+
+let
+  version = "2.22.1";
+  r8152 = config.boot.kernelPackages.callPackage (
+    {
+      fetchFromGitHub,
+      kernel,
+      kernelModuleMakeFlags,
+      stdenv,
+    }:
+    stdenv.mkDerivation {
+      pname = "realtek-r8152";
+      inherit version;
+
+      src = fetchFromGitHub {
+        owner = "wget";
+        repo = "realtek-r8152-linux";
+        rev = "v${version}";
+        hash = "sha256-96njv6qUzUxoJVFyIykoNJFRdrQRoF8FvWUffKvJ3Ro=";
+      };
+
+      nativeBuildInputs = kernel.moduleBuildDependencies;
+      __structuredAttrs = true;
+      hardeningDisable = [
+        "pic"
+        "format"
+      ];
+
+      postPatch = ''
+        substituteInPlace Makefile \
+          --replace-fail '#	ccflags-y += -DRTL8152_S5_WOL' \
+          '	ccflags-y += -DRTL8152_S5_WOL'
+      '';
+
+      makeFlags = kernelModuleMakeFlags ++ [
+        "KERNELRELEASE=${kernel.modDirVersion}"
+      ];
+
+      installFlags = [
+        "DEPMOD=true"
+        "INSTALL_MOD_PATH=${placeholder "out"}"
+        "INSTALL_MOD_DIR=extra"
+      ];
+
+      buildPhase = ''
+        runHook preBuild
+        make -C ${kernel.dev}/lib/modules/${kernel.modDirVersion}/build M=$(pwd) "''${makeFlags[@]}"
+        runHook postBuild
+      '';
+
+      installPhase = ''
+        runHook preInstall
+        make -C ${kernel.dev}/lib/modules/${kernel.modDirVersion}/build \
+          M=$(pwd) modules_install "''${makeFlags[@]}" "''${installFlags[@]}"
+        runHook postInstall
+      '';
+
+      meta = {
+        description = "Realtek RTL8152/RTL8153 USB Ethernet driver";
+        homepage = "https://github.com/wget/realtek-r8152-linux";
+        license = lib.licenses.gpl2Only;
+        platforms = lib.platforms.linux;
+      };
+    }
+  ) { };
+in
 {
 
   imports = [ inputs.nixos-hardware.nixosModules.dell-xps-15-9520-nvidia ];
@@ -20,8 +86,11 @@
       ];
       kernelModules = [ ];
     };
-    kernelModules = [ "kvm-intel" ];
-    extraModulePackages = [ ];
+    kernelModules = [
+      "kvm-intel"
+      "r8152"
+    ];
+    extraModulePackages = [ (lib.hiPrio r8152) ];
     loader = {
       systemd-boot.enable = true;
       efi.canTouchEfiVariables = true;
@@ -120,35 +189,11 @@
   };
 
   services.resolved.enable = true;
+  services.logind.settings.Login.HandleLidSwitchExternalPower = "ignore";
+  networking.interfaces."enp0s13f0u1u4u4".wakeOnLan.enable = true;
 
   systemd.network.enable = true;
   systemd.network.wait-online.enable = false;
-  networking.interfaces."enp0s13f0u1u4u4".wakeOnLan.enable = true;
-
-  services.networkd-dispatcher = {
-    enable = true;
-    rules."wired-wifi" = {
-      onState = [
-        "carrier"
-        "degraded"
-        "routable"
-        "no-carrier"
-        "off"
-      ];
-      script = ''
-        if [ "$IFACE" != "enp0s13f0u1u4u4" ]; then
-          exit 0
-        fi
-
-        if [ "$(cat /sys/class/net/enp0s13f0u1u4u4/carrier 2>/dev/null)" = "1" ]; then
-          ${config.networking.networkmanager.package}/bin/nmcli radio wifi off
-        else
-          ${config.networking.networkmanager.package}/bin/nmcli radio wifi on
-        fi
-      '';
-    };
-  };
-  systemd.services.networkd-dispatcher.after = [ "NetworkManager.service" ];
 
   programs = {
     cataclysmdda.enable = true;
