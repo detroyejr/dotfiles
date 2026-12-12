@@ -31,10 +31,34 @@ in
       openFirewallDHCP = true;
       lists = [
         {
+          url = "https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts";
+          type = "block";
+          enabled = true;
+          description = "Steven Black - Unified hosts";
+        }
+        {
+          url = "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/fake.txt";
+          type = "block";
+          enabled = true;
+          description = "HaGeZi - Fake";
+        }
+        {
+          url = "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/popupads.txt";
+          type = "block";
+          enabled = true;
+          description = "HaGeZi - Popup";
+        }
+        {
+          url = "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/tif.medium.txt";
+          type = "block";
+          enabled = true;
+          description = "HaGeZi - TIF Medium";
+        }
+        {
           url = "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/pro.plus.txt";
           type = "block";
           enabled = true;
-          description = "Sweeper - Aggressive cleans the Internet and protects your privacy! Blocks Ads, Affiliate, Tracking, Metrics, Telemetry, Phishing, Malware, Scam, Fake, Cryptojacking and other \"Crap\".";
+          description = "HaGeZi - Pro Plus";
         }
       ];
       settings = {
