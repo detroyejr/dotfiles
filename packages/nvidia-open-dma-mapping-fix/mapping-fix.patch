@@ -1,0 +1,24 @@
+From 4e49e2a954817b8a76e1a9cc866f260ea0f93351 Mon Sep 17 00:00:00 2001
+From: Bruno Magalhães <brunom@tuta.io>
+Date: Thu, 12 Nov 2026 11:17:29 -0300
+Subject: [PATCH] fix: keep the VirtualMemory in DevMemoryTable when a DMA
+ mapping insert fails
+
+---
+ src/nvidia/src/kernel/rmapi/mapping_list.c | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/src/nvidia/src/kernel/rmapi/mapping_list.c b/src/nvidia/src/kernel/rmapi/mapping_list.c
+index 5ff66eb6d8..615aaa8ad0 100644
+--- a/src/nvidia/src/kernel/rmapi/mapping_list.c
++++ b/src/nvidia/src/kernel/rmapi/mapping_list.c
+@@ -178,0 +179 @@ intermapRegisterDmaMapping
++    NvBool                bDevMemoryTableNodeInserted = NV_FALSE;
+@@ -257,0 +259 @@ intermapRegisterDmaMapping
++        bDevMemoryTableNodeInserted = NV_TRUE;
+@@ -268 +270,4 @@ intermapRegisterDmaMapping
+-        btreeUnlink(&pVirtualMemory->devMemoryTableNode, &pDevice->DevMemoryTable);
++        if (bDevMemoryTableNodeInserted)
++        {
++            btreeUnlink(&pVirtualMemory->devMemoryTableNode, &pDevice->DevMemoryTable);
++        }

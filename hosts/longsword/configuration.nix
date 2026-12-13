@@ -8,6 +8,28 @@
 
 let
   version = "2.22.1";
+  dockWifiPolicy = pkgs.writeShellScript "longsword-dock-wifi-policy" ''
+    # Match the dock's USB Ethernet MAC; its interface name varies on re-enumeration.
+    dock_mac="ac:91:a1:a0:2e:c1"
+    dock_connected=0
+
+    for iface in /sys/class/net/*; do
+      [ -r "$iface/address" ] || continue
+      iface_mac="$(${pkgs.coreutils}/bin/cat "$iface/address")"
+      [ "$iface_mac" = "$dock_mac" ] || continue
+
+      carrier="$(${pkgs.coreutils}/bin/cat "$iface/carrier" 2>/dev/null || echo 0)"
+      [ "$carrier" = "1" ] && dock_connected=1
+      break
+    done
+
+    wifi_state="$(${pkgs.networkmanager}/bin/nmcli radio wifi)"
+    if [ "$dock_connected" -eq 1 ] && [ "$wifi_state" = enabled ]; then
+      ${pkgs.networkmanager}/bin/nmcli radio wifi off
+    elif [ "$dock_connected" -eq 0 ] && [ "$wifi_state" = disabled ]; then
+      ${pkgs.networkmanager}/bin/nmcli radio wifi on
+    fi
+  '';
   r8152 = config.boot.kernelPackages.callPackage (
     {
       fetchFromGitHub,
@@ -74,6 +96,8 @@ in
 {
 
   imports = [ inputs.nixos-hardware.nixosModules.dell-xps-15-9520-nvidia ];
+
+  hardware.nvidia.package = pkgs.nvidiaOpenDmaMappingFix config.boot.kernelPackages.nvidiaPackages.stable;
 
   boot = {
     initrd = {
@@ -157,6 +181,12 @@ in
     hostName = "longsword";
 
     useNetworkd = true;
+    networkmanager.dispatcherScripts = [
+      {
+        source = dockWifiPolicy;
+        type = "basic";
+      }
+    ];
 
     # Wireguard needs these extra rules. See the nixos wiki
     # for more details.
@@ -194,6 +224,14 @@ in
 
   systemd.network.enable = true;
   systemd.network.wait-online.enable = false;
+  systemd.services.longsword-dock-wifi-policy = {
+    description = "Set Wi-Fi state based on the Dell dock Ethernet link";
+    wantedBy = [ "multi-user.target" ];
+    wants = [ "NetworkManager.service" ];
+    after = [ "NetworkManager.service" ];
+    serviceConfig.Type = "oneshot";
+    script = "${dockWifiPolicy}";
+  };
 
   programs = {
     cataclysmdda.enable = true;
