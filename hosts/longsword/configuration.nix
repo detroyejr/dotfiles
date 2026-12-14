@@ -306,17 +306,23 @@ in
     udev.packages = [ pkgs.rtl-sdr-librtlsdr ];
     # Keep the same devices awake at udev add time as well, so the dock is
     # covered before TLP applies its settings (and if TLP is ever disabled).
+    # The kernel defaults power/wakeup to disabled on every USB device on
+    # this platform, which also blocks wake-on-lan from the dock NIC, so
+    # each rule arms remote wake as well.
     udev.extraRules = ''
       # Dell WD22TB4: hub controllers must stay awake or the dock resets.
-      ACTION=="add", SUBSYSTEM=="usb", TEST=="power/control", ATTR{idVendor}=="8087", ATTR{idProduct}=="0b40", ATTR{power/control}="on"
-      ACTION=="add", SUBSYSTEM=="usb", TEST=="power/control", ATTR{idVendor}=="1d5c", ATTR{idProduct}=="5801", ATTR{power/control}="on"
-      ACTION=="add", SUBSYSTEM=="usb", TEST=="power/control", ATTR{idVendor}=="0bda", ATTR{idProduct}=="0487", ATTR{power/control}="on"
-      ACTION=="add", SUBSYSTEM=="usb", TEST=="power/control", ATTR{idVendor}=="0bda", ATTR{idProduct}=="5487", ATTR{power/control}="on"
-      ACTION=="add", SUBSYSTEM=="usb", TEST=="power/control", ATTR{idVendor}=="0bda", ATTR{idProduct}=="0413", ATTR{power/control}="on"
-      ACTION=="add", SUBSYSTEM=="usb", TEST=="power/control", ATTR{idVendor}=="0bda", ATTR{idProduct}=="5413", ATTR{power/control}="on"
-      ACTION=="add", SUBSYSTEM=="usb", TEST=="power/control", ATTR{idVendor}=="0bda", ATTR{idProduct}=="8153", ATTR{power/control}="on"
-      # Keep the Thunderbolt/USB4 link itself out of runtime suspend.
-      ACTION=="add", SUBSYSTEM=="thunderbolt", TEST=="power/control", ATTR{power/control}="on"
+      ACTION=="add", SUBSYSTEM=="usb", TEST=="power/control", TEST=="power/wakeup", ATTR{idVendor}=="8087", ATTR{idProduct}=="0b40", ATTR{power/control}="on", ATTR{power/wakeup}="enabled"
+      ACTION=="add", SUBSYSTEM=="usb", TEST=="power/control", TEST=="power/wakeup", ATTR{idVendor}=="1d5c", ATTR{idProduct}=="5801", ATTR{power/control}="on", ATTR{power/wakeup}="enabled"
+      ACTION=="add", SUBSYSTEM=="usb", TEST=="power/control", TEST=="power/wakeup", ATTR{idVendor}=="0bda", ATTR{idProduct}=="0487", ATTR{power/control}="on", ATTR{power/wakeup}="enabled"
+      ACTION=="add", SUBSYSTEM=="usb", TEST=="power/control", TEST=="power/wakeup", ATTR{idVendor}=="0bda", ATTR{idProduct}=="5487", ATTR{power/control}="on", ATTR{power/wakeup}="enabled"
+      ACTION=="add", SUBSYSTEM=="usb", TEST=="power/control", TEST=="power/wakeup", ATTR{idVendor}=="0bda", ATTR{idProduct}=="0413", ATTR{power/control}="on", ATTR{power/wakeup}="enabled"
+      ACTION=="add", SUBSYSTEM=="usb", TEST=="power/control", TEST=="power/wakeup", ATTR{idVendor}=="0bda", ATTR{idProduct}=="5413", ATTR{power/control}="on", ATTR{power/wakeup}="enabled"
+      ACTION=="add", SUBSYSTEM=="usb", TEST=="power/control", TEST=="power/wakeup", ATTR{idVendor}=="0bda", ATTR{idProduct}=="8153", ATTR{power/control}="on", ATTR{power/wakeup}="enabled"
+      # Root hubs gate resume delivery for every device behind them.
+      ACTION=="add", SUBSYSTEM=="usb", KERNEL=="usb[0-9]*", ENV{DEVTYPE}=="usb_device", TEST=="power/wakeup", ATTR{power/wakeup}="enabled"
+      # Keep the Thunderbolt/USB4 link out of runtime suspend and allow it
+      # to forward wake when the dock is on a Thunderbolt port.
+      ACTION=="add", SUBSYSTEM=="thunderbolt", TEST=="power/control", TEST=="power/wakeup", ATTR{power/control}="on", ATTR{power/wakeup}="enabled"
     '';
     openssh = {
       enable = true;
