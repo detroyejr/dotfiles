@@ -6,7 +6,7 @@
 }:
 let
   cfg = config.services.immich-kiosk;
-  kioskUrl = "https://kiosk.odp-1";
+  kioskUrl = "https://kiosk.odp-1?filter_favorites=true";
   kioskDesktopItem = pkgs.makeDesktopItem {
     name = "kiosk";
     desktopName = "Kiosk";

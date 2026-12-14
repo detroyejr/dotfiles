@@ -1,6 +1,6 @@
 final: prev:
 let
-  version = "0.47.1";
+  version = "0.48.1";
 in
 {
   immich-kiosk = prev.buildGo127Module rec {
@@ -11,7 +11,7 @@ in
       owner = "damongolding";
       repo = "immich-kiosk";
       tag = "v${version}";
-      hash = "sha256-4BwBeRIwbHgPM+6oMrLX7CzZ0SXDWcRlHXwKS8yKwmE=";
+      hash = "sha256-0xaXD2R7aG27bR/iSwVCZNh6czAx0I+4NMEaSqKyHr8=";
     };
 
     postPatch = ''
@@ -20,13 +20,13 @@ in
       # immich-kiosk bumps go at a faster cadence than nixpkgs
       sed -i -E 's/^go 1\.27\.[0-9]+$/go 1.27/' go.mod
     '';
-    vendorHash = "sha256-fvbHAxxx+n4KiI6QzxvZZ81rT0IMNv6YHQ1Q0FgoCJM=";
+    vendorHash = "sha256-BvPHB5qcwIsG/i4UIpgzchxk59rRU8sJNIv/EGlpRas=";
     proxyVendor = true;
 
     npmDeps = prev.fetchNpmDeps {
       inherit src;
       sourceRoot = "${src.name}/frontend";
-      hash = "sha256-5bHT5rBy2ToqSBfuhYLqfL3I4HDDkREEJl3/iCX/8bY=";
+      hash = "sha256-nCb0nkTxQbD2ciwEvHHH0eWole8tkOO9825f++oHUoU=";
     };
     npmRoot = "frontend";
 
