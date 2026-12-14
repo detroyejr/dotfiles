@@ -220,7 +220,14 @@ in
 
   services.resolved.enable = true;
   services.logind.settings.Login.HandleLidSwitchExternalPower = "ignore";
-  networking.interfaces."enp0s13f0u1u4u4".wakeOnLan.enable = true;
+
+  # The dock NIC's predictable name shifts with the USB-C port it is
+  # plugged into (enp0s13f0u1u4u4 vs enp0s13f0u2u4u4), so arm wake-on-lan
+  # by the dock's pass-through MAC instead of by interface name.
+  systemd.network.links."50-dock-nic-wol" = {
+    matchConfig.MACAddress = "ac:91:a1:a0:2e:c1";
+    linkConfig.WakeOnLan = "magic";
+  };
 
   systemd.network.enable = true;
   systemd.network.wait-online.enable = false;
@@ -275,10 +282,42 @@ in
     syncthing.enable = true;
     fprintd.enable = true;
     libinput.touchpad.disableWhileTyping = true;
+    rustdesk-server.enable = true;
     # The omarchy-quickshell module defaults this on; TLP takes the job here.
     power-profiles-daemon.enable = false;
-    tlp.enable = true;
+    tlp = {
+      enable = true;
+      # The WD22TB4 dock resets itself (dropping the whole USB tree and the
+      # ethernet NIC) when its hub controllers runtime-suspend after 0ms of
+      # idle, so keep every device behind the dock out of USB autosuspend.
+      # Verify with tlp-stat -u: all dock hubs must read control = on.
+      settings.USB_DENYLIST = [
+        "8087:0b40" # Intel USB3.0 Hub (dock upstream, SuperSpeed)
+        "1d5c:5801" # Fresco Logic USB2.0 Hub (dock upstream, HighSpeed)
+        "0bda:0487" # RTS5487 USB 3.1 Gen 2 hub (SuperSpeed)
+        "0bda:5487" # RTS5487 USB 3.1 Gen 2 hub (HighSpeed)
+        "0bda:0413" # RTS5413 USB 3.1 Gen 1 hub (SuperSpeed)
+        "0bda:5413" # RTS5413 USB 3.1 Gen 1 hub (HighSpeed)
+        "0bda:8153" # RTL8153 ethernet; the r8152 driver already pins it on
+        "413c:b06e" # WD22TB4 HID
+        "413c:b06f" # dock HID
+      ];
+    };
     udev.packages = [ pkgs.rtl-sdr-librtlsdr ];
+    # Keep the same devices awake at udev add time as well, so the dock is
+    # covered before TLP applies its settings (and if TLP is ever disabled).
+    udev.extraRules = ''
+      # Dell WD22TB4: hub controllers must stay awake or the dock resets.
+      ACTION=="add", SUBSYSTEM=="usb", TEST=="power/control", ATTR{idVendor}=="8087", ATTR{idProduct}=="0b40", ATTR{power/control}="on"
+      ACTION=="add", SUBSYSTEM=="usb", TEST=="power/control", ATTR{idVendor}=="1d5c", ATTR{idProduct}=="5801", ATTR{power/control}="on"
+      ACTION=="add", SUBSYSTEM=="usb", TEST=="power/control", ATTR{idVendor}=="0bda", ATTR{idProduct}=="0487", ATTR{power/control}="on"
+      ACTION=="add", SUBSYSTEM=="usb", TEST=="power/control", ATTR{idVendor}=="0bda", ATTR{idProduct}=="5487", ATTR{power/control}="on"
+      ACTION=="add", SUBSYSTEM=="usb", TEST=="power/control", ATTR{idVendor}=="0bda", ATTR{idProduct}=="0413", ATTR{power/control}="on"
+      ACTION=="add", SUBSYSTEM=="usb", TEST=="power/control", ATTR{idVendor}=="0bda", ATTR{idProduct}=="5413", ATTR{power/control}="on"
+      ACTION=="add", SUBSYSTEM=="usb", TEST=="power/control", ATTR{idVendor}=="0bda", ATTR{idProduct}=="8153", ATTR{power/control}="on"
+      # Keep the Thunderbolt/USB4 link itself out of runtime suspend.
+      ACTION=="add", SUBSYSTEM=="thunderbolt", TEST=="power/control", ATTR{power/control}="on"
+    '';
     openssh = {
       enable = true;
       settings = {
