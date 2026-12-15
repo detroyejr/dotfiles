@@ -1,9 +1,12 @@
-# Helper definitions for falcon's Steam media shortcuts and artwork.
+# Helper definitions for Steam media shortcuts and artwork.
 {
   pkgs,
   config,
   lib,
   chromium,
+  apps ? null,
+  includeNativeApps ? (apps == null),
+  profileNamespace ? "falcon-media",
 }:
 let
   immichKioskScreensaver = pkgs.writeText "immich-kiosk-screensaver.html" ''
@@ -34,7 +37,7 @@ let
   # Web apps exposed as non-Steam shortcuts in Steam Gaming Mode.
   chromiumMajor = lib.versions.major chromium.version;
 
-  mediaApps = {
+  allMediaApps = {
     hulu = {
       name = "Hulu";
       url = "https://www.hulu.com/";
@@ -82,6 +85,8 @@ let
     };
   };
 
+  mediaApps = if apps == null then allMediaApps else lib.genAttrs apps (name: allMediaApps.${name});
+
   mkMediaApp =
     slug: app:
     let
@@ -89,7 +94,7 @@ let
     in
     pkgs.writeShellScript "falcon-media-${slug}" ''
       set -eu
-      profile_dir="''${HOME}/.local/share/falcon-media/${slug}"
+      profile_dir="''${HOME}/.local/share/${profileNamespace}/${slug}"
       mkdir -p "$profile_dir"
       exec ${chromium}/bin/chromium \
         --app=${lib.escapeShellArg app.url} \
@@ -116,7 +121,7 @@ let
 
   artworkPython = pkgs.python3.withPackages (ps: [ ps.pillow ]);
 
-  artworkSpecs = [
+  allArtworkSpecs = [
     {
       slug = "hulu";
       name = "Hulu";
@@ -214,6 +219,17 @@ let
       accent = "#E5A00D";
     }
   ];
+
+  artworkSpecs = lib.filter (
+    spec:
+    builtins.elem spec.slug (
+      builtins.attrNames mediaApps
+      ++ lib.optionals includeNativeApps [
+        "plex"
+        "plex-htpc"
+      ]
+    )
+  ) allArtworkSpecs;
 
   artworkSpecsJson = pkgs.writeText "falcon-artwork-specs.json" (builtins.toJSON artworkSpecs);
 
@@ -395,7 +411,7 @@ let
       Artwork = artworkFor slug;
       Tags = [ "Streaming" ];
     }) (builtins.attrNames mediaApps)
-    ++ [
+    ++ lib.optionals includeNativeApps [
       {
         AppName = "Plex";
         Exe = "${mkNativeApp "plex" (lib.getExe plexDesktop)}";

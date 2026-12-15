@@ -2,8 +2,21 @@
   inputs,
   pkgs,
   config,
+  lib,
   ...
 }:
+let
+  chromiumWidevine = pkgs.chromium.override { enableWideVine = true; };
+  media = import (inputs.self + "/modules/lib/falcon-media.nix") {
+    inherit pkgs config lib;
+    chromium = chromiumWidevine;
+    apps = [
+      "luna"
+      "xbox-cloud-gaming"
+    ];
+    profileNamespace = "mongoose-media";
+  };
+in
 {
 
   imports = [ inputs.jovian.nixosModules.default ];
@@ -81,37 +94,44 @@
     hardware.has.amd.gpu = true;
   };
 
-  environment.systemPackages = with pkgs; [
-    gnutls
-    heroic
-    keepassxc
-    plasmadeck-vapor-theme
-    plex-htpc
-    protonup-ng
-    (pkgs.makeDesktopItem {
-      name = "Return to Gaming Mode";
-      desktopName = "Return to Gaming Mode";
-      exec = "qdbus org.kde.Shutdown /Shutdown org.kde.Shutdown.logout";
-      icon = "steamdeck-gaming-return";
-      terminal = false;
-      type = "Application";
-    })
-    (pkgs.makeAutostartItem rec {
-      name = "steam";
-      package = pkgs.makeDesktopItem {
-        inherit name;
-        desktopName = "Steam";
-        exec = "steam -silent %U";
-        icon = "steam";
-        extraConfig = {
-          OnlyShowIn = "KDE";
-        };
-      };
-    })
-  ];
+  environment = {
+    etc."jovian/gamescope-session/pre-start".text = ''
+      "${media.addMediaShortcuts}" "${media.mediaShortcutsJson}" || true
+    '';
 
-  environment.sessionVariables = {
-    STEAM_EXTRA_COMPAT_TOOLS_PATHS = "/home/detroyejr/.steam/root/compatibilitytools.d";
+    systemPackages = with pkgs; [
+      chromiumWidevine
+      gnutls
+      heroic
+      keepassxc
+      plasmadeck-vapor-theme
+      plex-htpc
+      protonup-ng
+      (pkgs.makeDesktopItem {
+        name = "Return to Gaming Mode";
+        desktopName = "Return to Gaming Mode";
+        exec = "qdbus org.kde.Shutdown /Shutdown org.kde.Shutdown.logout";
+        icon = "steamdeck-gaming-return";
+        terminal = false;
+        type = "Application";
+      })
+      (pkgs.makeAutostartItem rec {
+        name = "steam";
+        package = pkgs.makeDesktopItem {
+          inherit name;
+          desktopName = "Steam";
+          exec = "steam -silent %U";
+          icon = "steam";
+          extraConfig = {
+            OnlyShowIn = "KDE";
+          };
+        };
+      })
+    ];
+
+    sessionVariables = {
+      STEAM_EXTRA_COMPAT_TOOLS_PATHS = "/home/detroyejr/.steam/root/compatibilitytools.d";
+    };
   };
 
   boot.loader.systemd-boot.enable = true;
