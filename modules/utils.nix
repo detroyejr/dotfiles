@@ -503,6 +503,9 @@ let
 
       hl.on("hyprland.start", function()
         hl.exec_cmd("omarchy launch shell")
+        ${lib.optionalString (config.networking.hostName == "odp-1") ''
+          hl.exec_cmd("chromium", { workspace = "special:scratchpad silent" })
+        ''}
         hl.exec_cmd("hyprctl dispatch dpms on")
         hl.exec_cmd("omarchy system lock")
       end)
