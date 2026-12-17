@@ -7,7 +7,7 @@ final: _prev: {
         if system == "x86_64-linux" then
           "sha256-a/ywqCM2zDe9l/otOtD+sap5uxYa3DjOotpPiZeEXp4="
         else
-          "sha256-OA9iROWVfx+zS4xs+J3QfMyDqBifoCe9kmJcz8H4ssI=";
+          "sha256-ouxcV9Z8h2r6VlaXk95TZDzusWt3ODiiIkKBMbLs7TQ=";
     });
   });
 
