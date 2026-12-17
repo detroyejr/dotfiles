@@ -1,7 +1,7 @@
 final: prev: {
   bookorbit = prev.bookorbit.overrideAttrs (
     finalAttrs: previousAttrs: {
-      version = "3.10.0";
+      version = "3.13.0";
 
       src = prev.fetchFromGitHub {
         owner = "bookorbit";
