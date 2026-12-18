@@ -20,6 +20,7 @@
   ];
 
   config = {
+    boot.loader.timeout = 0;
     boot.binfmt.emulatedSystems = lib.optionals (pkgs.stdenv.hostPlatform.system != "aarch64-linux") [
       "aarch64-linux"
     ];
