@@ -31,10 +31,10 @@ in
       openFirewallDHCP = true;
       lists = [
         {
-          url = "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/pro.plus.txt";
+          url = "https://api.controld.com/mobileconfig/x-hagezi-ultimate?type=free&exclude_common=1";
           type = "block";
           enabled = true;
-          description = "Sweeper - Aggressive cleans the Internet and protects your privacy! Blocks Ads, Affiliate, Tracking, Metrics, Telemetry, Phishing, Malware, Scam, Fake, Cryptojacking and other \"Crap\".";
+          description = "Ultimate - Aggressive cleans the Internet and protects your privacy! Blocks Ads, Affiliate, Tracking, Metrics, Telemetry, Phishing, Malware, Scam, Fake, Cryptojacking and other \"Crap\".";
         }
       ];
       settings = {
