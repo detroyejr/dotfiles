@@ -1,0 +1,41 @@
+From 7082f90fd623b5adad1a0685368c3d573ccbad77 Mon Sep 17 00:00:00 2001
+From: Alessandro Astone <alessandro.astone@canonical.com>
+Date: Wed, 9 Dec 2026 16:29:08 +0100
+Subject: [PATCH] session: Allow timed-login again
+
+Also allow the configured TimedLogin user in
+  org.gnome.DisplayManager.Greeter.BeginAutoLogin
+
+Fixes: 605417dc8 ("session: Validate autologin requests against daemon configuration")
+---
+ daemon/gdm-session.c | 12 +++++++++---
+ 1 file changed, 9 insertions(+), 3 deletions(-)
+
+diff --git a/daemon/gdm-session.c b/daemon/gdm-session.c
+index da8dae30d..19e94f9a4 100644
+--- a/daemon/gdm-session.c
++++ b/daemon/gdm-session.c
+@@ -1872,3 +1872,5 @@
+         const char *session_username;
+         g_autofree char *allowed = NULL;
++        g_autofree char *timed_allowed = NULL;
+         gboolean enabled = FALSE;
++        gboolean timed_enabled = FALSE;
+@@ -1890,5 +1892,9 @@
+         gdm_settings_direct_get_boolean (GDM_KEY_AUTO_LOGIN_ENABLE, &enabled);
+         gdm_settings_direct_get_string (GDM_KEY_AUTO_LOGIN_USER, &allowed);
+-        if (!enabled || allowed == NULL || g_strcmp0 (allowed, username) != 0) {
+-                g_debug ("GdmSession: refusing auto login for user '%s' (enabled=%d, allowed=%s)",
+-                         username, enabled, allowed ? allowed : "(null)");
++        gdm_settings_direct_get_boolean (GDM_KEY_TIMED_LOGIN_ENABLE, &timed_enabled);
++        gdm_settings_direct_get_string (GDM_KEY_TIMED_LOGIN_USER, &timed_allowed);
++        if ((!enabled || allowed == NULL || g_strcmp0 (allowed, username) != 0) &&
++            (!timed_enabled || timed_allowed == NULL || g_strcmp0 (timed_allowed, username) != 0)) {
++                g_debug ("GdmSession: refusing auto login for user '%s' (enabled=%d, allowed=%s), timed-login: (enabled=%d, allowed=%s)",
++                         username, enabled, allowed ? allowed : "(null)",
++                         timed_enabled, timed_allowed ? timed_allowed : "(null)");
+                 g_dbus_method_invocation_return_error (invocation,
+                                                        G_DBUS_ERROR,
+                                                        G_DBUS_ERROR_ACCESS_DENIED,
+--
+GitLab

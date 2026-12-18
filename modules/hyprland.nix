@@ -132,7 +132,9 @@ in
     services = {
       displayManager = {
         defaultSession = "hyprland-uwsm";
-        gdm.enable = true;
+        gdm = {
+          enable = true;
+        };
         autoLogin = {
           enable = true;
           user = config.defaultUser;
