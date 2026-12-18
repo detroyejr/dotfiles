@@ -1,17 +1,17 @@
 final: prev: {
   browse = prev.rustPlatform.buildRustPackage {
     pname = "browse";
-    version = "0.1.5";
+    version = "0.5.1";
 
     src = prev.fetchFromGitHub {
       owner = "anomalyco";
       repo = "browse";
-      tag = "v0.1.5";
-      hash = "sha256-BIzCe/atioMcWg+UvuXeEpijh6CHIXe5tPpR5L0JYcU=";
+      tag = "v0.5.1";
+      hash = "sha256-JOKNQzI4jmu0IQMHq+Mxc8ClE9qSlSW4a++SdBrCJig=";
     };
 
     sourceRoot = "source/rust";
-    cargoHash = "sha256-IDAIKwDYSnNjqS6bUV7b+vS4wjYa1UNOGChIhYK/MHA=";
+    cargoHash = "sha256-HSyv6K3/fY44Rs4VdXEZsj9XPO9sQBzEaHs+ww12Gbk=";
     cargoBuildFlags = [
       "--package"
       "browse"
