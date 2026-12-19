@@ -33,6 +33,10 @@ let
         mode = "preferred",
         position = "auto",
         scale = 2,
+        ${lib.optionalString (config.system.name == "longsword") ''
+          bitdepth = 10,
+          cm = "hdr",
+        ''}
       })
 
       hl.monitor({
