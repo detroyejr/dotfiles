@@ -102,6 +102,14 @@ in
   # control over NetworkManager's polkit actions.
   users.users.decky.extraGroups = [ "networkmanager" ];
 
+  # Steam Mode configures Wi-Fi through NetworkManager's polkit actions.
+  # Jovian's rule requires the `users` group and NixOS's rule uses
+  # `networkmanager`; include both so the default user can connect from Gaming Mode.
+  users.users.${config.defaultUser}.extraGroups = [
+    "networkmanager"
+    "users"
+  ];
+
   # TunnelDeck hardcodes $HOME/homebrew for its settings, but Jovian gives the
   # decky user HOME=/var/lib/decky-loader, so create the path it expects.
   systemd.tmpfiles.rules = [
