@@ -80,6 +80,9 @@ in
     };
     decky-loader = {
       enable = true;
+      # Jovian runs the loader with an empty PATH, but QAM plugins such as
+      # TunnelDeck shell out to nmcli.
+      extraPackages = [ pkgs.networkmanager ];
     };
     devices = {
       steamdeck = {
@@ -93,6 +96,18 @@ in
     };
     hardware.has.amd.gpu = true;
   };
+
+  # TunnelDeck (Decky QAM plugin) toggles the NetworkManager WireGuard profile
+  # as the unprivileged `decky` user. NixOS grants the `networkmanager` group
+  # control over NetworkManager's polkit actions.
+  users.users.decky.extraGroups = [ "networkmanager" ];
+
+  # TunnelDeck hardcodes $HOME/homebrew for its settings, but Jovian gives the
+  # decky user HOME=/var/lib/decky-loader, so create the path it expects.
+  systemd.tmpfiles.rules = [
+    "d /home/decky 0755 decky decky -"
+    "d /home/decky/homebrew/settings 0755 decky decky -"
+  ];
 
   environment = {
     etc."jovian/gamescope-session/pre-start".text = ''
