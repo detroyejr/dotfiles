@@ -264,7 +264,10 @@ in
     opencode.enable = true;
     python.enable = false;
     r.enable = false;
-    steam.enable = true;
+    steam = {
+      enable = true;
+      remotePlay.openFirewall = true;
+    };
     thunderbird.enable = false;
     tmux.enable = true;
     wezterm.enable = false;
