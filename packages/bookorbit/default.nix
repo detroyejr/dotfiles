@@ -1,13 +1,13 @@
 final: prev: {
   bookorbit = prev.bookorbit.overrideAttrs (
     finalAttrs: previousAttrs: {
-      version = "3.13.0";
+      version = "3.14.0";
 
       src = prev.fetchFromGitHub {
         owner = "bookorbit";
         repo = "bookorbit";
         tag = "v${finalAttrs.version}";
-        hash = "sha256-0d+fJxLQMy14RrivcZA4R7jIEh9lNzdieGtgxS61L7Y=";
+        hash = "sha256-7EeJ3REEsCYv+soFV6AQJkYBjstUt1aFqdY2m5Mv6oY=";
       };
 
       pnpmWorkspaces = [
@@ -23,10 +23,14 @@ final: prev: {
           src
           pnpmWorkspaces
           ;
-        pnpm = prev.pnpm_11;
+        pnpm = prev.pnpm_12;
         fetcherVersion = 4;
-        hash = "sha256-fWCueR/zAj2v7j2idRwyyCMNNQT6KkbC0EsdOifid+I=";
+        hash = "sha256-6+rUKWzaYDprL6RC2M103e6OlTrzJv7+tUHcAwKBvu4=";
       };
+
+      nativeBuildInputs =
+        builtins.filter (input: input != prev.pnpm_11) previousAttrs.nativeBuildInputs
+        ++ [ prev.pnpm_12 ];
 
       buildPhase = ''
         runHook preBuild
@@ -50,10 +54,9 @@ final: prev: {
 
         # ora's spinner hangs in the non-TTY sandbox without CI set.
         export CI=1
+        pnpm --filter @bookorbit/types build
         pnpm --filter client run build-only
         pnpm --filter server run build
-
-        pnpm --filter @bookorbit/types build
 
         export ONNXRUNTIME_NODE_INSTALL="skip"
         pnpm --filter @bookorbit/read-aloud-worker build
