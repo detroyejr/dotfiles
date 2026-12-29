@@ -7,9 +7,10 @@ let
     sslCertificate = "/var/lib/odp-ca/edge.crt";
     sslCertificateKey = "/var/lib/odp-ca/edge.key";
     locations."/" = {
-      proxyPass = upstream;
+      proxyPass = "$odp_upstream";
       proxyWebsockets = true;
       extraConfig = ''
+        set $odp_upstream "${upstream}";
         client_max_body_size 200m;
         ${lib.optionalString ssl "proxy_ssl_verify off;"}
       '';
@@ -23,6 +24,7 @@ in
     services.nginx = {
       enable = true;
       recommendedProxySettings = true;
+      resolver = { addresses = [ "192.168.203.160" ]; };
       virtualHosts = {
         "actual.odp-1" = proxy "https://127.0.0.1:3000" true;
         "archivebox.odp-1" = proxy "https://192.168.203.14" true;
