@@ -1,5 +1,7 @@
 {
   pkgs,
+  config,
+  lib,
   ...
 }:
 let
@@ -15,11 +17,13 @@ in
 {
   fonts = {
     enableDefaultPackages = true;
-    packages = with pkgs; [
-      input-fonts-nf
-      helvetica-neue-lt-std
-      nerd-fonts.blex-mono
-    ];
+    packages =
+      with pkgs;
+      [
+        helvetica-neue-lt-std
+        nerd-fonts.blex-mono
+      ]
+      ++ lib.optional (config.networking.hostName != "razorback") input-fonts-nf;
 
     fontDir.enable = true;
     fontconfig = {
